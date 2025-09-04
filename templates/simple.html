@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Inmo – Modo Sencillo</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/static/simple.css" rel="stylesheet">
+</head>
+<body>
+  <header class="navbar navbar-dark bg-dark sticky-top">
+    <div class="container-fluid">
+      <span class="navbar-brand fw-bold">Inmo · Modo Sencillo</span>
+      <div class="text-white small">
+        <div class="progress" style="width:220px; height:10px">
+          <div id="pb-ocupacion" class="progress-bar bg-danger" style="width:0%"></div>
+        </div>
+        <div class="small opacity-75"><span id="lbl-ocupacion">0% (0/0)</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container py-3">
+    <!-- Buscador grande -->
+    <div class="input-group input-group-lg mb-3">
+      <span class="input-group-text">🔎</span>
+      <input id="q" class="form-control" placeholder="Buscar habitación, inquilino o calle" />
+      <button id="btn-buscar" class="btn btn-primary">Buscar</button>
+    </div>
+
+    <!-- Filtros simples -->
+    <div class="d-flex gap-2 mb-3 flex-wrap">
+      <button class="btn btn-filter" data-estado="">Todos</button>
+      <button class="btn btn-filter" data-estado="libre">🟢 Libres</button>
+      <button class="btn btn-filter" data-estado="ocupada">🔴 Ocupadas</button>
+    </div>
+
+    <!-- Lista simple -->
+    <div id="lista" class="vlist"></div>
+
+    <div class="d-grid mt-3">
+      <button id="btn-mas" class="btn btn-outline-secondary btn-lg">Cargar más</button>
+    </div>
+  </main>
+
+  <!-- Modal Ficha (simple) -->
+  <div class="modal fade" id="modalFicha" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Ficha de habitación</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body"><div id="fichaContenido">Cargando…</div></div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/static/simple.js"></script>
+</body>
+</html>

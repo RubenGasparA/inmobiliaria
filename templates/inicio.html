@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Inmo · Inicio</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <!-- Header -->
+  <nav class="navbar navbar-dark bg-dark fixed-top">
+    <div class="container-fluid">
+      <span class="navbar-brand">Inmo</span>
+      <div class="d-flex align-items-center gap-3 ms-auto">
+        <div class="text-white small d-none d-md-block">
+          <div class="fw-semibold">Ocupación total</div>
+          <div class="progress" style="width:220px; height:10px">
+            <div id="pb-ocupacion" class="progress-bar bg-danger" style="width:0%"></div>
+          </div>
+          <div class="small opacity-75"><span id="lbl-ocupacion">0% (0/0)</span></div>
+        </div>
+        <input type="text" id="calle" class="form-control form-control-sm w-25" placeholder="Buscar calle...">
+        <div class="d-flex align-items-center gap-2 ms-2">
+          <span id="lbl-user" class="text-white-50 small"></span>
+          <button id="btn-logout" class="btn btn-outline-warning btn-sm">Salir</button>
+          <a id="btn-encargado" class="btn btn-outline-info btn-sm d-none" href="/encargado">Equipo</a>
+
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container py-3">
+    <div class="row g-3">
+      <!-- MAIN -->
+      <div class="col-lg-9">
+        <!-- ALERTA de caducados -->
+        <div id="alert-caducados" class="alert alert-danger d-none d-flex justify-content-between align-items-center">
+          <div>🚨 Tienes <strong id="cnt-caducados">0</strong> contrato(s) caducado(s) pendientes.</div>
+          <button type="button" class="btn btn-danger btn-sm" data-cad-toggle="1">Ver</button>
+        </div>
+
+        <!-- CADUCADOS PENDIENTES -->
+        <div id="card-caducados" class="card border-0 shadow-sm mb-3 d-none">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+              <h5 class="m-0">Contratos caducados pendientes</h5>
+              <button type="button" class="btn btn-outline-secondary btn-sm" data-cad-toggle="1">Ocultar</button>
+            </div>
+            <div id="lista-caducados" class="mt-3"></div>
+          </div>
+        </div>
+
+        <!-- Vencimientos -->
+        <div id="card-vencimientos" class="card border-0 shadow-sm mb-3">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+              <h5 class="m-0">Vencimientos (≤30 días)</h5>
+              <div class="btn-group btn-group-sm" role="group" aria-label="Rango días">
+                <button type="button" class="btn btn-outline-secondary" data-vdias="7">7d</button>
+                <button type="button" class="btn btn-outline-secondary" data-vdias="15">15d</button>
+                <button type="button" class="btn btn-primary" data-vdias="30">30d</button>
+              </div>
+            </div>
+            <div id="lista-vencimientos" class="mt-3"></div>
+          </div>
+        </div>
+
+        <!-- Listado Pisos -->
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <h5 class="m-0">Pisos</h5>
+          <span class="text-muted small" id="lbl-ultimo-update">—</span>
+        </div>
+        <div id="lista-pisos"></div>
+
+        <!-- Mapa -->
+        <div id="mapa" class="mt-4"></div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <aside class="col-lg-3 d-none d-lg-block">
+        <div class="sidebar">
+          <div class="mini-kpi mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <strong>Resumen</strong>
+              <span id="kpi-porc" class="badge text-bg-dark">0%</span>
+            </div>
+            <div class="small text-muted" id="kpi-det">0/0 ocupadas</div>
+          </div>
+          <div class="mini-kpi mb-3">
+            <strong>Filtros rápidos</strong>
+            <div class="mt-2 d-grid gap-2">
+              <button class="btn btn-outline-secondary btn-sm" data-quick-filter="todas">Todas</button>
+              <button class="btn btn-outline-success btn-sm" data-quick-filter="libres">Libres</button>
+              <button class="btn btn-outline-danger btn-sm" data-quick-filter="ocupadas">Ocupadas</button>
+              <button class="btn btn-outline-primary btn-sm" data-quick-filter="vence">Vence ≤30d</button>
+            </div>
+          </div>
+          <div class="mini-kpi">
+            <strong>Mis bloqueos activos</strong>
+            <div id="mis-bloqueos" class="mt-2 small text-muted">—</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Modal Ficha -->
+  <div class="modal fade" id="modalFicha" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog"><div class="modal-content">
+      <div class="modal-header bg-light">
+        <h5 class="modal-title" id="modalTitle">Habitación</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="estadoActual" class="mb-4"></div>
+        <div id="formularioContrato" class="d-none"></div>
+        <div id="historial-contratos" class="mt-4"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        <button type="button" class="btn btn-danger d-none" id="btn-finalizar-contrato">Liberar habitación</button>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- Confirm genérico -->
+  <div class="modal fade" id="modalConfirm" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title" id="confirmTitle">Confirmar acción</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body" id="confirmMsg">¿Seguro?</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="confirmCancel" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="confirmOk">Aceptar</button>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- Modal bloqueo -->
+  <div class="modal fade" id="modalBloqueo" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered"><div class="modal-content">
+      <div class="modal-header py-2">
+        <h6 class="modal-title">Bloquear habitación</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <label for="lock-ttl" class="form-label small mb-1">Duración</label>
+        <select id="lock-ttl" class="form-select form-select-sm">
+          <option value="15">15 minutos</option><option value="30">30 minutos</option>
+          <option value="60">1 hora</option><option value="120">2 horas</option>
+          <option value="240">4 horas</option><option value="480">8 horas</option>
+          <option value="720">12 horas</option><option value="1440">24 horas</option>
+          <option value="2880">48 horas</option>
+        </select>
+        <input type="hidden" id="lock-id-hab">
+      </div>
+      <div class="modal-footer py-2">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" id="btn-confirm-lock" class="btn btn-dark btn-sm">Bloquear</button>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- Toasts -->
+  <div id="toast-host" class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1080"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Orden MUY importante -->
+  <script src="{{ url_for('static', filename='js/app-core.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app-vencimientos.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app-ficha-locks.js') }}"></script>
+  <script>
+  // Fallback por si algún módulo no registró el init
+  window.addEventListener('DOMContentLoaded', () => {
+    if (window.appInit) { try { window.appInit(); } catch(e){ console.error(e); } }
+    else { console.error('appInit no está definido (¿faltan scripts?)'); }
+  });
+</script>
+
+</body>
+</html>

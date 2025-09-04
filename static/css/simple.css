@@ -1,0 +1,9 @@
+:root { --pad: 12px; }
+.btn-filter { font-size:1.05rem; padding:.6rem 1rem; border:1px solid #ddd; background:#fff; }
+.btn-filter.active { border-color:#0d6efd; box-shadow:0 0 0 0.2rem rgba(13,110,253,.15); }
+.vitem { border:1px solid #eee; border-radius:.75rem; padding:var(--pad); margin-bottom:.5rem; background:#fff; }
+.vitem-head { display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
+.vitem-title { font-size:1.1rem; font-weight:600; }
+.vitem-sub { color:#6c757d; font-size:.95rem; }
+.vitem-actions .btn { min-width:7rem; }
+@media (hover:hover){ .vitem:hover{ border-color:#ddd; } }
